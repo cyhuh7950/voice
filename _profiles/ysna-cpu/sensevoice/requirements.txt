@@ -1,0 +1,12 @@
+# sensevoice STT (FunASR SenseVoiceSmall) — linux/arm64 CPU
+# 2026-12-02 보완: 공통 서버(_common/voiceapi.py)가 쓰는 fastapi·uvicorn·python-multipart가 빠져 있어 켜지지 않았다(ModuleNotFoundError: fastapi).
+# funasr는 torch를 의존성으로 끌어오지 않는다 — melotts와 같이 CPU 전용 torch 휠을 고정한다(PyPI 기본 aarch64 휠은 CUDA 빌드라 5GB 넘음).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.9.1+cpu
+funasr>=1.2.6
+modelscope>=1.25
+soundfile>=0.12
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.24,<3
