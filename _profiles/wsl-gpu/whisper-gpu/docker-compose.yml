@@ -1,0 +1,34 @@
+# whisper-gpu 단독 서비스. 다른 엔진과 독립적으로 뜨고 진다.
+#   voicectl.sh start whisper-gpu
+name: voice-whisper-gpu
+
+services:
+  whisper-gpu:
+    build:
+      context: ..
+      dockerfile: whisper-gpu/Dockerfile
+    image: voice-whisper-gpu:latest
+    container_name: voice-whisper-gpu
+    # 명시적으로 stop 하면 다시 뜨지 않는다 (always 를 쓰면 안 됨).
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-0.0.0.0}:${PORT:-8101}:${PORT:-8101}"
+    env_file:
+      - engine.env
+    volumes:
+      - ./models:/models
+    mem_limit: ${MEM_LIMIT:-2g}
+    networks:
+      - proxy-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+networks:
+  proxy-network:
+    name: proxy-network
+    external: true

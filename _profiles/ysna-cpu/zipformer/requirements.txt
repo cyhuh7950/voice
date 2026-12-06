@@ -1,0 +1,14 @@
+# zipformer (한국어 transducer) 의존성 — linux/arm64 CPU
+#
+# aarch64 휠 확인 완료: sherpa-onnx 1.13.5 가 cp312 manylinux2014_aarch64 를 제공한다.
+# sherpa-onnx 휠에 ONNX Runtime 이 정적으로 들어 있어 onnxruntime 을 따로 깔지 않는다.
+#
+# torch 는 쓰지 않는다. 이 엔진은 sherpa-onnx 만으로 돈다.
+
+sherpa-onnx>=1.13,<2
+huggingface-hub
+
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.24,<3
