@@ -34,3 +34,12 @@ Windows PC의 로컬 Ubuntu WSL에서 Docker 소켓 `unix:///var/run/docker.sock
 - 빌드 입력 누락 3종: CosyVoice 벤더 소스, MOSS 벤더 소스 및 참조 음원, XTTS 참조 음원. KoMix 모델은 실행 시 마운트 대상이며 이미지 빌드 성공과 별개다.
 - 검증용 이미지 5개의 ID와 라벨을 대조해 태그를 제거하고 잔류 태그 0개를 확인했다. 기존 `voice-whisper-gpu:latest`의 이미지 ID는 전후 동일했다.
 - 다음 검증: 누락 입력 준비, 시간 제한이 걸린 빌드 재실행, ysna arm64 이미지 및 실제 엔진 동작 검증. 대상 서버에서의 검증은 별도 승인 후 진행한다.
+
+### 2026-12-07 · 어울 · 로컬 빌드 재검증
+
+공개 벤더 소스는 프로필의 Git 제외 경로인 `repo/`에 고정 커밋으로 준비한다. 음성 합성 빌드에 한해 임시 `voices/default.wav`에 합성 무음 WAV를 넣어 파일 복사와 패키징을 확인한다. 이 WAV는 검증 후 제거한다. 로컬 Ubuntu WSL의 검증 전용 `voice-local-qa-3e6052c-*` 이미지 태그는 검증 후 ID·라벨을 확인해 제거한다.
+
+- 어울. CosyVoice `074ca6d`, Matcha-TTS `dd9105b`, MOSS `cc7bdf1` 체크아웃 확인. CosyVoice의 심볼릭 링크 8개는 Windows Git 설정에 따라 일반 파일로 체크아웃되어 Linux 링크 동작은 미검증이다. 합성 무음 WAV는 제거했으며 실제 참조 음원은 별도 준비 대상이다.
+- 재시도 성공 6종: WeSpeaker `bca1b9b87d3e`, Moonshine `79fcdfbcc27c`, Whisper Turbo `13a972bf662e`, CAM++ `c5a7bd6cf074`, SenseVoice `4f04b06f28f3`, MeloTTS `5b2cd0fd8387`. 누적 linux/amd64 이미지 확인 11/15.
+- 480초 제한으로 최종 이미지 미확인 4종: CosyVoice, MOSS, XTTS, Qwen3-TTS. MOSS와 Qwen3는 CPU 실행 설정을 유지했으나 amd64 설치 중 CUDA 패키지가 내려왔다. 첫 TTS 묶음 호출에서 WSL 타임아웃 1회 후 재시도로 실행했다.
+- Compose CLI 15/15, 로컬 테스트 5/5 통과. Dockerfile·Compose·엔진 환경 설정 변경 없음. arm64 빌드, 모델 로딩 및 실제 추론은 미검증이다.
