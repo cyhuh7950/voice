@@ -23,3 +23,14 @@
 Python과 PyYAML, Bash로 `python -B -m unittest discover -s tests -v`를 실행한다. Windows에서 필요하면 환경 변수 `VOICE_TEST_BASH`에 Git Bash 경로를 지정한다. 엔진 목록, Compose YAML 및 포트·기기 설정, 소스 문법과 로컬 빌드 입력 참조에 대한 테스트 5건을 통과했다. Docker Compose CLI 검사, 이미지 빌드, 실제 엔진 기동과 추론은 별도 검증 사항이다. CRLF는 LF로 정규화했고, 스트리밍 모듈과 XTTS Dockerfile의 파일 끝 빈 줄을 정리했다.
 
 다음 조치는 필요한 별도 빌드 입력을 확보한 뒤, 승인받은 환경에서 빌드와 기동을 검증하는 것이다.
+
+### 2026-12-07 · 어울 · 로컬 Docker 검증
+
+Windows PC의 로컬 Ubuntu WSL에서 Docker 소켓 `unix:///var/run/docker.sock`을 확인했다. 엔진 설정을 읽기 전용으로 검사하고, 빌드는 작업 전용 `voice-local-qa-80fa8cf-*` 태그로 실행한다. 검증 이미지는 ID 확인 후 해당 태그만 제거한다. 공용 빌드 캐시나 다른 태그는 유지한다.
+
+- Compose v5.1.1의 `config --quiet`로 15/15 통과. JSON 렌더에서 WSL 8101/8108/8203 및 NVIDIA 예약, ysna CAM++ 8302·Qwen3 8205·XTTS 8204 및 CPU 설정을 확인했다.
+- 로컬 `linux/amd64` 이미지 빌드 성공 5종: Whisper GPU `96767d6517d6`, KoMix v2 `03349dd3c8e1`, Whisper CPU `74977ba6fb56`, Zipformer `dce2fc3f789b`, Supertonic `a05dfcc89b5c`. KoMix 빌드는 기존 로컬 `voice-whisper-gpu:latest`를 사용했다.
+- 빌드 시간 제한 5종: WeSpeaker, Moonshine, SenseVoice, Qwen3-TTS, MeloTTS. CAM++·Whisper Turbo 2종은 로컬 WSL 호출 시간 초과로 Docker 빌드 진입을 확인하지 못했다. Qwen3-TTS는 CPU 실행 설정이지만 로컬 amd64 의존성 설치에서 NVIDIA CUDA 패키지를 내려받기 시작했다.
+- 빌드 입력 누락 3종: CosyVoice 벤더 소스, MOSS 벤더 소스 및 참조 음원, XTTS 참조 음원. KoMix 모델은 실행 시 마운트 대상이며 이미지 빌드 성공과 별개다.
+- 검증용 이미지 5개의 ID와 라벨을 대조해 태그를 제거하고 잔류 태그 0개를 확인했다. 기존 `voice-whisper-gpu:latest`의 이미지 ID는 전후 동일했다.
+- 다음 검증: 누락 입력 준비, 시간 제한이 걸린 빌드 재실행, ysna arm64 이미지 및 실제 엔진 동작 검증. 대상 서버에서의 검증은 별도 승인 후 진행한다.
