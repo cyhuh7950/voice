@@ -43,3 +43,11 @@ Windows PC의 로컬 Ubuntu WSL에서 Docker 소켓 `unix:///var/run/docker.sock
 - 재시도 성공 6종: WeSpeaker `bca1b9b87d3e`, Moonshine `79fcdfbcc27c`, Whisper Turbo `13a972bf662e`, CAM++ `c5a7bd6cf074`, SenseVoice `4f04b06f28f3`, MeloTTS `5b2cd0fd8387`. 누적 linux/amd64 이미지 확인 11/15.
 - 480초 제한으로 최종 이미지 미확인 4종: CosyVoice, MOSS, XTTS, Qwen3-TTS. MOSS와 Qwen3는 CPU 실행 설정을 유지했으나 amd64 설치 중 CUDA 패키지가 내려왔다. 첫 TTS 묶음 호출에서 WSL 타임아웃 1회 후 재시도로 실행했다.
 - Compose CLI 15/15, 로컬 테스트 5/5 통과. Dockerfile·Compose·엔진 환경 설정 변경 없음. arm64 빌드, 모델 로딩 및 실제 추론은 미검증이다.
+
+### 2026-12-07 · 어울 · 남은 4종 장시간 빌드
+
+로컬 Ubuntu WSL에서 `voice-local-qa-fc3cf70-*` 태그로 검증한다. CosyVoice는 WSL 임시 디렉터리에서 Git에 저장된 심볼릭 링크를 복원한다. MOSS와 XTTS의 임시 무음 WAV, WSL 임시 디렉터리, 검증 이미지 태그는 결과 확인 뒤 제거한다.
+
+- 25분 한도 로컬 linux/amd64 빌드 4/4 성공: CosyVoice `8a652bf4af40`, MOSS `4860933513ad`, XTTS `ab9796071634`, Qwen3-TTS `524a135f3400`. 누적 15/15. MOSS·XTTS는 합성 무음 입력으로 빌드만 검증했다.
+- CosyVoice의 WSL 빌드 입력 8개는 실제 심볼릭 링크다. 최초 이미지 내부 검사 1회가 비정상 종료한 뒤, Git 추적 링크 8개의 링크 값과 대상의 존재 여부를 이미지 안에서 개별 대조해 8/8 통과했다.
+- 엔진 환경 설정·Compose·Dockerfile 변경 없음. 서버 적용, arm64 빌드, 모델 로딩과 추론은 미검증이다.
