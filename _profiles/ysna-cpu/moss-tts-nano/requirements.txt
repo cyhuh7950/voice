@@ -1,0 +1,21 @@
+# moss-tts-nano (MOSS-TTS-Nano-100M-ONNX) 의존성 — linux/arm64 CPU
+#
+# 업스트림 requirements.txt 는 torch==2.7.0 / torchaudio==2.7.0 을 못박지만, 그 조합은
+# aarch64 휠이 없거나 오래됐다. 여기서는 버전을 풀어 aarch64 휠이 있는 최신을 받는다
+# (확인 완료: torch 2.13.0 / torchaudio 2.11.0 모두 cp312 aarch64 제공).
+#
+# WeTextProcessing 은 pynini 소스 빌드가 필요해 제외했다 (ENABLE_WETEXT=0 기본값).
+#
+# 이 서버의 베이스 이미지는 python:3.12-slim 이라 HTTP 스택도 여기서 함께 설치한다.
+
+torch
+torchaudio
+sentencepiece>=0.1.99
+transformers==4.57.1
+onnxruntime>=1.20.0
+soundfile
+
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+numpy>=1.24,<3

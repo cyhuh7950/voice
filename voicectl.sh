@@ -13,6 +13,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+case "${VOICE_PROFILE:-}" in
+  "") ;;
+  wsl-gpu|ysna-cpu) ROOT="$ROOT/_profiles/$VOICE_PROFILE" ;;
+  *) printf 'Unknown voice profile: %s\n' "$VOICE_PROFILE" >&2; exit 1 ;;
+esac
 # 이 서버들의 공통 규약: 모든 서비스가 nginx-proxy-manager 와 같은 proxy-network 에 붙는다.
 # 그래서 NPM 이 컨테이너 이름(voice-whisper 등)으로 바로 forward 할 수 있고,
 # 엔진마다 VCN 보안 목록에 포트를 따로 열 필요가 없다.
@@ -79,6 +84,10 @@ require_engines() {
 # 이 서버에는 docker compose(v2 플러그인)가 없고 독립형 docker-compose 바이너리만 있다.
 dc() {
   local e="$1"; shift
+  if [[ ${VOICE_PROFILE:-} == ysna-cpu ]]; then
+    ( cd "$ROOT/$e" && docker compose --env-file engine.env -f docker-compose.yml "$@" )
+    return
+  fi
   ( cd "$ROOT/$e" && docker-compose --env-file engine.env -f docker-compose.yml "$@" )
 }
 
@@ -279,6 +288,7 @@ print("  L2 norm: %.6f" % (sum(x * x for x in v) ** 0.5))'
 }
 
 cmd_new() {
+  [[ -z ${VOICE_PROFILE:-} ]] || die "Create new engines from the default profile."
   [[ $# -eq 3 ]] || die "Usage: $0 new <engine-name> <$(echo $KINDS | tr ' ' '|')> <port>
   Example: $0 new sherpa stt 8103
            $0 new piper  tts 8203
@@ -328,6 +338,7 @@ ${c_bld}voicectl.sh${c_off} — STT/TTS engine container control
   ${c_bld}$0 new${c_off}     <name> <$(echo $KINDS | tr ' ' '|')> <port>   create a new engine folder from _template
 
 Available engines: $(engines | tr '\n' ' ')
+Server profiles: VOICE_PROFILE=wsl-gpu or VOICE_PROFILE=ysna-cpu
 Engine kinds: $KINDS   ${c_dim}(port convention: ${PORT_RULE})${c_off}
 
 ${c_dim}Starting only what you need is the default — there's no command to start everything at once.${c_off}

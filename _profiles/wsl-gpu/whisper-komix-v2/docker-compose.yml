@@ -1,0 +1,30 @@
+name: voice-whisper-komix-v2
+
+services:
+  whisper-komix-v2:
+    build:
+      context: .
+    image: voice-whisper-komix-v2:latest
+    container_name: voice-whisper-komix-v2
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${PORT:-8108}:${PORT:-8108}"
+    env_file:
+      - engine.env
+    volumes:
+      - ./models:/models:ro
+    mem_limit: ${MEM_LIMIT:-4g}
+    networks:
+      - proxy-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+networks:
+  proxy-network:
+    name: proxy-network
+    external: true

@@ -1,0 +1,35 @@
+# cosyvoice 단독 서비스. 다른 엔진과 독립적으로 뜨고 진다.
+#   voicectl.sh start cosyvoice
+name: voice-cosyvoice
+
+services:
+  cosyvoice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: voice-cosyvoice:latest
+    container_name: voice-cosyvoice
+    # 명시적으로 stop 하면 다시 뜨지 않는다 (always 를 쓰면 안 됨).
+    restart: unless-stopped
+    ports:
+      - "${BIND_HOST:-0.0.0.0}:${PORT:-8203}:${PORT:-8203}"
+    env_file:
+      - engine.env
+    volumes:
+      - ./models:/models
+      - ./voices:/app/voices:ro
+    mem_limit: ${MEM_LIMIT:-6g}
+    networks:
+      - proxy-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+networks:
+  proxy-network:
+    name: proxy-network
+    external: true
