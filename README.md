@@ -63,8 +63,8 @@ NVIDIA Container Toolkit의 `nvidia-ctk cdi list`에 `nvidia.com/gpu=all`이 표
 export VOICE_CUDA_IMAGE_REVISION="$(git rev-parse HEAD)"
 export VOICE_MODELS_ROOT="$HOME/deploy/voice-models"
 profile=_profiles/wsl-gpu
-docker build -f "$profile/whisper-gpu/Dockerfile" -t "voice-whisper-gpu:cuda-$VOICE_CUDA_IMAGE_REVISION" -t voice-whisper-gpu:latest "$profile"
-docker build -t "voice-whisper-komix-v2:cuda-$VOICE_CUDA_IMAGE_REVISION" "$profile/whisper-komix-v2"
+docker build -f "$profile/whisper-gpu/Dockerfile" -t "voice-whisper-gpu:cuda-$VOICE_CUDA_IMAGE_REVISION" "$profile"
+docker build --build-arg WHISPER_BASE_IMAGE="voice-whisper-gpu:cuda-$VOICE_CUDA_IMAGE_REVISION" -t "voice-whisper-komix-v2:cuda-$VOICE_CUDA_IMAGE_REVISION" "$profile/whisper-komix-v2"
 build_dir="$(mktemp -d)"
 cp -a "$profile/cosyvoice/." "$build_dir/"
 cp -a cosyvoice/repo "$build_dir/repo"
