@@ -53,6 +53,33 @@ RTF(Real-Time Factor)는 `처리시간 ÷ 오디오길이`로, **1보다 작으�
 Whisper large-v3·CosyVoice3·XTTS-v2·Qwen3-TTS·Fish Speech·Zipformer·MOSS-TTS-Nano
 7종을 돌린다. 설치·ROCm 제약·엔진별 실측치는 `HANDOFF-GPU.md` 를 볼 것.
 
+### NVIDIA CUDA 구성
+
+NVIDIA WSL에서는 [Compose 구성](_profiles/wsl-gpu/compose.cdi.yaml)을 사용한다. AMD GPU에서는 저장소 루트의 ROCm 구성과 [AMD 설치 문서](HANDOFF-GPU.md)를 사용한다. KoMix v2는 CTranslate2 CUDA 프로필에서 제공한다.
+
+NVIDIA Container Toolkit의 `nvidia-ctk cdi list`에 `nvidia.com/gpu=all`이 표시되어야 한다. 모델 루트 아래에 각 엔진의 `models/`가 있어야 하며, CosyVoice는 `cosyvoice/voices/default.wav`와 `default.txt`도 읽는다.
+
+```bash
+export VOICE_CUDA_IMAGE_REVISION="$(git rev-parse HEAD)"
+export VOICE_MODELS_ROOT="$HOME/deploy/voice-models"
+profile=_profiles/wsl-gpu
+docker build -f "$profile/whisper-gpu/Dockerfile" -t "voice-whisper-gpu:cuda-$VOICE_CUDA_IMAGE_REVISION" -t voice-whisper-gpu:latest "$profile"
+docker build -t "voice-whisper-komix-v2:cuda-$VOICE_CUDA_IMAGE_REVISION" "$profile/whisper-komix-v2"
+build_dir="$(mktemp -d)"
+cp -a "$profile/cosyvoice/." "$build_dir/"
+cp -a cosyvoice/repo "$build_dir/repo"
+docker build -t "voice-cosyvoice:cuda-$VOICE_CUDA_IMAGE_REVISION" "$build_dir"
+```
+
+기존 소비 서비스의 Docker 네트워크를 `VOICE_CUDA_NETWORK`로 지정하거나 기본 네트워크 `voice-cuda`를 만든다. API 인증이 필요하면 `API_KEY`를 담은 Git 외부 파일을 `VOICE_COSYVOICE_ENV_FILE`로 지정한다.
+
+```bash
+docker network inspect voice-cuda >/dev/null 2>&1 || docker network create voice-cuda
+docker compose -f _profiles/wsl-gpu/compose.cdi.yaml config --quiet
+docker compose -f _profiles/wsl-gpu/compose.cdi.yaml up -d --pull never
+```
+
+네트워크 내부 주소는 `voice-whisper-gpu:8101`, `voice-whisper-komix-v2:8108`, `voice-cosyvoice:8203`이다. 두 Whisper 서비스는 기본으로 `int8_float16`을 사용한다.
 ---
 
 ## 사용법

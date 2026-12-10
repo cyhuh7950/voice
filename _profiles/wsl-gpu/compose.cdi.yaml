@@ -1,0 +1,51 @@
+name: voice-cuda
+services:
+  whisper-gpu:
+    image: voice-whisper-gpu:cuda-${VOICE_CUDA_IMAGE_REVISION:?Set image revision}
+    env_file: whisper-gpu/engine.env
+    environment:
+      COMPUTE_TYPE: ${VOICE_WHISPER_COMPUTE_TYPE:-int8_float16}
+    volumes:
+      - ${VOICE_MODELS_ROOT:?Set model root}/whisper-gpu/models:/models
+    devices: [nvidia.com/gpu=all]
+    networks:
+      voice:
+        aliases: [voice-whisper-gpu]
+    restart: unless-stopped
+
+  whisper-komix-v2:
+    image: voice-whisper-komix-v2:cuda-${VOICE_CUDA_IMAGE_REVISION:?Set image revision}
+    env_file:
+      - whisper-gpu/engine.env
+      - whisper-komix-v2/engine.env
+    environment:
+      ENGINE_NAME: whisper-komix-v2
+      BIND_HOST: 0.0.0.0
+      COMPUTE_TYPE: ${VOICE_KOMIX_COMPUTE_TYPE:-int8_float16}
+    volumes:
+      - ${VOICE_MODELS_ROOT:?Set model root}/whisper-komix-v2/models:/models:ro
+    devices: [nvidia.com/gpu=all]
+    networks:
+      voice:
+        aliases: [voice-whisper-komix-v2]
+    restart: unless-stopped
+
+  cosyvoice:
+    image: voice-cosyvoice:cuda-${VOICE_CUDA_IMAGE_REVISION:?Set image revision}
+    env_file:
+      - cosyvoice/engine.env
+      - path: ${VOICE_COSYVOICE_ENV_FILE:-cosyvoice/local.env}
+        required: false
+    volumes:
+      - ${VOICE_MODELS_ROOT:?Set model root}/cosyvoice/models:/models:ro
+      - ${VOICE_MODELS_ROOT:?Set model root}/cosyvoice/voices:/app/voices:ro
+    devices: [nvidia.com/gpu=all]
+    networks:
+      voice:
+        aliases: [voice-cosyvoice]
+    restart: unless-stopped
+
+networks:
+  voice:
+    external: true
+    name: ${VOICE_CUDA_NETWORK:-voice-cuda}
