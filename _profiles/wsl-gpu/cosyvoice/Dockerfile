@@ -2,7 +2,7 @@
 #
 # 빌드 컨텍스트는 cosyvoice/ 폴더다:
 #   docker build -f Dockerfile .
-FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu22.04
 
 ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \

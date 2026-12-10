@@ -58,6 +58,11 @@ _voice_cache: dict[str, tuple[str, str]] = {}
 
 def load() -> None:
     global _cosyvoice
+    import torch
+
+    if not torch.cuda.is_available():
+        raise RuntimeError('CosyVoice CUDA requires a visible NVIDIA GPU')
+
     from cosyvoice.cli.cosyvoice import AutoModel
 
     _cosyvoice = AutoModel(model_dir=MODEL_DIR, fp16=True)
