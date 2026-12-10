@@ -57,7 +57,7 @@ Whisper large-v3·CosyVoice3·XTTS-v2·Qwen3-TTS·Fish Speech·Zipformer·MOSS-T
 
 NVIDIA WSL에서는 [Compose 구성](_profiles/wsl-gpu/compose.cdi.yaml)을 사용한다. AMD GPU에서는 저장소 루트의 ROCm 구성과 [AMD 설치 문서](HANDOFF-GPU.md)를 사용한다. KoMix v2는 CTranslate2 CUDA 프로필에서 제공한다.
 
-NVIDIA Container Toolkit의 `nvidia-ctk cdi list`에 `nvidia.com/gpu=all`이 표시되어야 한다. 모델 루트 아래에 각 엔진의 `models/`가 있어야 하며, CosyVoice는 `cosyvoice/voices/default.wav`와 `default.txt`도 읽는다.
+NVIDIA Container Toolkit의 `nvidia-ctk cdi list`에 `nvidia.com/gpu=all`이 표시되어야 한다. 모델 루트 아래에 각 엔진의 `models/`가 있어야 하며, CosyVoice는 `cosyvoice/voices/default.wav`와 `default.txt`도 읽는다. CosyVoice3의 참조 문장은 `You are a helpful assistant.<|endofprompt|>` 뒤에 WAV의 실제 문장을 붙인다.
 
 ```bash
 export VOICE_CUDA_IMAGE_REVISION="$(git rev-parse HEAD)"
