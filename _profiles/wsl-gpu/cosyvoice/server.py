@@ -99,7 +99,8 @@ def synthesize(
     if tag:
         # 참조 음성과 다른 언어로 말하게 할 때만 cross-lingual 경로를 쓴다.
         gen = _cosyvoice.inference_cross_lingual(
-            f"<|{tag}|>{text}", prompt_wav, stream=False, speed=speed,
+            f"You are a helpful assistant.<|endofprompt|><|{tag}|>{text}",
+            prompt_wav, stream=False, speed=speed,
         )
     else:
         gen = _cosyvoice.inference_zero_shot(
