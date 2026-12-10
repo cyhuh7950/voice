@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
 
   cosyvoice:
-    image: voice-cosyvoice:cuda-${VOICE_CUDA_IMAGE_REVISION:?Set image revision}
+    image: voice-cosyvoice:cuda-${VOICE_COSYVOICE_IMAGE_REVISION:-${VOICE_CUDA_IMAGE_REVISION:?Set image revision}}
     env_file:
       - cosyvoice/engine.env
       - path: ${VOICE_COSYVOICE_ENV_FILE:-cosyvoice/local.env}

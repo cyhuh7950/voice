@@ -41,7 +41,6 @@ sys.path[:0] = [
     str(_here),
     str(_here.parent / "_common"),
     str(_here / "repo"),
-    str(_here / "repo" / "third_party" / "Matcha-TTS"),
 ]
 
 import numpy as np  # noqa: E402
