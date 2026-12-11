@@ -103,7 +103,8 @@ class ServerProfilesTest(unittest.TestCase):
         whisper = yaml.safe_load(compose.read_text(encoding="utf-8"))
         image = next(iter(whisper["services"].values()))["image"]
         source = (root / "whisper-komix-v2" / "Dockerfile").read_text(encoding="utf-8")
-        self.assertRegex(source, rf"(?m)^FROM {re.escape(image)}$")
+        self.assertRegex(source, rf"(?m)^ARG WHISPER_BASE_IMAGE={re.escape(image)}$")
+        self.assertIn("FROM ${WHISPER_BASE_IMAGE}", source.splitlines())
 
 
 if __name__ == "__main__":

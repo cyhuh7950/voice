@@ -41,7 +41,6 @@ sys.path[:0] = [
     str(_here),
     str(_here.parent / "_common"),
     str(_here / "repo"),
-    str(_here / "repo" / "third_party" / "Matcha-TTS"),
 ]
 
 import numpy as np  # noqa: E402
@@ -58,6 +57,11 @@ _voice_cache: dict[str, tuple[str, str]] = {}
 
 def load() -> None:
     global _cosyvoice
+    import torch
+
+    if not torch.cuda.is_available():
+        raise RuntimeError('CosyVoice CUDA requires a visible NVIDIA GPU')
+
     from cosyvoice.cli.cosyvoice import AutoModel
 
     _cosyvoice = AutoModel(model_dir=MODEL_DIR, fp16=True)
@@ -95,7 +99,8 @@ def synthesize(
     if tag:
         # 참조 음성과 다른 언어로 말하게 할 때만 cross-lingual 경로를 쓴다.
         gen = _cosyvoice.inference_cross_lingual(
-            f"<|{tag}|>{text}", prompt_wav, stream=False, speed=speed,
+            f"You are a helpful assistant.<|endofprompt|><|{tag}|>{text}",
+            prompt_wav, stream=False, speed=speed,
         )
     else:
         gen = _cosyvoice.inference_zero_shot(
