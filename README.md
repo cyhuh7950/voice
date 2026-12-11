@@ -76,8 +76,13 @@ docker build -t "voice-cosyvoice:cuda-$VOICE_CUDA_IMAGE_REVISION" "$build_dir"
 ```bash
 docker network inspect voice-cuda >/dev/null 2>&1 || docker network create voice-cuda
 docker compose -f _profiles/wsl-gpu/compose.cdi.yaml config --quiet
-docker compose -f _profiles/wsl-gpu/compose.cdi.yaml up -d --pull never
+export VOICE_PROFILE=voice-cuda
+./voicectl.sh list
+./voicectl.sh start whisper-gpu
+./voicectl.sh stop whisper-gpu
 ```
+
+CUDA 프로필의 시작·정지는 한 번에 엔진 이름 하나를 받는다. Docker 재시작 후 세 서비스는 자동으로 켜지지 않는다. 배포 폴더 옆의 `voice-cuda.env`가 있으면 자동으로 읽으며, 다른 설정 파일은 `VOICE_CUDA_ENV_FILE`로 지정한다.
 
 네트워크 내부 주소는 `voice-whisper-gpu:8101`, `voice-whisper-komix-v2:8108`, `voice-cosyvoice:8203`이다. 두 Whisper 서비스는 기본으로 `int8_float16`을 사용한다.
 ---

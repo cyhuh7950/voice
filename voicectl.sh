@@ -13,6 +13,42 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ ${VOICE_PROFILE:-} == voice-cuda ]]; then
+  compose=(docker compose --project-name voice-cuda -f "$ROOT/_profiles/wsl-gpu/compose.cdi.yaml")
+  if [[ -n ${VOICE_CUDA_ENV_FILE:-} ]]; then
+    compose+=(--env-file "$VOICE_CUDA_ENV_FILE")
+  elif [[ -f "$ROOT/../voice-cuda.env" ]]; then
+    compose+=(--env-file "$ROOT/../voice-cuda.env")
+  fi
+
+  command=${1:-help}
+  [[ $# -eq 0 ]] || shift
+  case "$command" in
+    list|ls|status|ps)
+      "${compose[@]}" ps --all "$@"
+      ;;
+    start|up|stop|down)
+      if [[ $# -ne 1 ]]; then
+        printf 'Specify one CUDA engine: whisper-gpu, whisper-komix-v2, cosyvoice\n' >&2
+        exit 1
+      fi
+      case "$1" in
+        whisper-gpu|whisper-komix-v2|cosyvoice) ;;
+        *) printf 'Unknown CUDA engine: %s\n' "$1" >&2; exit 1 ;;
+      esac
+      if [[ $command == start || $command == up ]]; then
+        "${compose[@]}" up -d --no-deps --no-build --pull never "$1"
+      else
+        "${compose[@]}" stop "$1"
+      fi
+      ;;
+    help|-h|--help)
+      printf 'VOICE_PROFILE=voice-cuda %s {list|status|start ENGINE|stop ENGINE}\n' "$0"
+      ;;
+    *) printf 'Unsupported CUDA command: %s\n' "$command" >&2; exit 1 ;;
+  esac
+  exit
+fi
 case "${VOICE_PROFILE:-}" in
   "") ;;
   wsl-gpu|ysna-cpu) ROOT="$ROOT/_profiles/$VOICE_PROFILE" ;;
@@ -338,7 +374,7 @@ ${c_bld}voicectl.sh${c_off} — STT/TTS engine container control
   ${c_bld}$0 new${c_off}     <name> <$(echo $KINDS | tr ' ' '|')> <port>   create a new engine folder from _template
 
 Available engines: $(engines | tr '\n' ' ')
-Server profiles: VOICE_PROFILE=wsl-gpu or VOICE_PROFILE=ysna-cpu
+Server profiles: VOICE_PROFILE=wsl-gpu, VOICE_PROFILE=ysna-cpu or VOICE_PROFILE=voice-cuda
 Engine kinds: $KINDS   ${c_dim}(port convention: ${PORT_RULE})${c_off}
 
 ${c_dim}Starting only what you need is the default — there's no command to start everything at once.${c_off}
